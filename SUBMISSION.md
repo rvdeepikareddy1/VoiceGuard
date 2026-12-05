@@ -4,7 +4,7 @@
 **Candidate Name:** R Venkata Deepika Reddy
 **Institution & Roll Identifier:** VIT AP University | 23BCE20268
 **GitHub Repository Link:** https://github.com/rvdeepikareddy1/VoiceGuard
-**Target Commit Hash:** ef9b923d82bd14a57d280b34b4fd1ee0d220fc64
+**Target Commit Hash:** f2c92363c3231d4bb6109de38ad85bea2b5a3d4d
 
 ## 1. Problem Definition
 
@@ -89,5 +89,6 @@ The Docker demo provides a reproducible, deterministic sample evaluation without
 Tools used: ChatGPT for implementation assistance, debugging, and test design; Groq-hosted `openai/gpt-oss-20b` as the runtime contextual evaluator.
 
 An AI-assisted implementation initially used separate database check-and-insert operations. Concurrent requests could race and create inconsistent outcomes. A concurrency test exposed the issue; the operation was corrected using SQLite `BEGIN IMMEDIATE`, with tests verifying identical and conflicting concurrent submissions.
+
 
 
