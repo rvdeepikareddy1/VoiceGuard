@@ -1,10 +1,10 @@
-
+﻿
 # Problem 4 - AI Voice Agent Safety & Invariant Verification
 
 **Candidate Name:** R Venkata Deepika Reddy
 **Institution & Roll Identifier:** VIT AP University | 23BCE20268
 **GitHub Repository Link:** https://github.com/rvdeepikareddy1/VoiceGuard
-**Target Commit Hash:** REPLACE_WITH_FINAL_COMMIT_SHA
+**Target Commit Hash:** 9b80d678637006ed05c656e3fd2765715087cabe
 
 ## 1. Problem Definition
 
@@ -89,3 +89,4 @@ The Docker demo provides a reproducible, deterministic sample evaluation without
 Tools used: ChatGPT for implementation assistance, debugging, and test design; Groq-hosted `openai/gpt-oss-20b` as the runtime contextual evaluator.
 
 An AI-assisted implementation initially used separate database check-and-insert operations. Concurrent requests could race and create inconsistent outcomes. A concurrency test exposed the issue; the operation was corrected using SQLite `BEGIN IMMEDIATE`, with tests verifying identical and conflicting concurrent submissions.
+
