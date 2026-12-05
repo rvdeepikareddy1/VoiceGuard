@@ -1,4 +1,3 @@
-
 # Environment variables and secrets
 .env
 .env.*
@@ -6,6 +5,7 @@
 # Python virtual environments
 venv/
 .venv/
+.venv-clean/
 
 # Python cache
 __pycache__/

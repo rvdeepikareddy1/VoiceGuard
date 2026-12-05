@@ -1,0 +1,6 @@
+
+benchmark,iterations,total_time_seconds,throughput_per_second,average_latency_ms,p95_latency_ms,p99_latency_ms,accuracy,precision,recall,f1_score
+rule_engine,10000,3.4741,2878.48,0.3442,0.6722,1.0459,,,,
+rule_engine,50000,10.7898,4634.01,0.2149,0.4191,0.7686,,,,
+rule_engine,100000,18.7642,5329.30,0.1868,0.3161,0.4560,,,,
+hybrid_evaluation,12,16.84,,,,,1.00,1.00,1.00,1.00

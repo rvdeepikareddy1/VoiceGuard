@@ -2,131 +2,165 @@
 # VoiceGuard
 ### AI Voice Agent Safety & Invariant Verification
 
-VoiceGuard is an AI-powered auditing system designed to evaluate AI voice-agent conversations and identify potential safety, privacy, policy, and compliance violations.
+VoiceGuard is an AI-powered auditing system designed to evaluate voice-agent conversation transcripts and identify potential safety, privacy, and policy violations.
 
-It combines deterministic rule-based checks with contextual Large Language Model (LLM) evaluation to identify suspicious agent behaviour and generate structured audit results.
+It combines deterministic rule-based checks with contextual LLM evaluation to identify risky agent behaviour and generate evidence-backed audit results.
 
-## Problem Statement
+## 1. Key Features
 
-AI voice agents can produce misleading claims, disclose sensitive information, or perform unauthorized actions.
+- Rule-based detection of privacy violations.
+- Detection of unauthorized actions.
+- Identification of unsupported and misleading claims.
+- Contextual LLM-based conversation evaluation.
+- Speaker-aware analysis of agent and customer statements.
+- Sensitive-data redaction before LLM evaluation.
+- Evidence-backed violation reports.
+- Risk classification: Critical, High, Medium and Low.
+- Individual and batch conversation auditing.
+- Duplicate conversation detection using SHA-256 transcript hashes.
+- SQLite-based audit persistence.
+- Audit retrieval, filtering, pagination and metrics.
+- Automated tests and performance benchmarks.
 
-VoiceGuard aims to automatically audit conversation transcripts, identify potential violations, classify their severity, and maintain auditable records.
-
-## Features
-
-- Conversation ingestion through REST APIs.
-- Single and batch conversation processing.
-- Configurable company policies.
-- Rule-based violation detection.
-- Contextual LLM-based evaluation.
-- Hybrid evaluation combining both approaches.
-- Agent and customer speaker identification.
-- Detection of privacy-related information.
-- Detection of unsupported claims.
-- Detection of potentially unauthorized actions.
-- Severity classification: Critical, High, Medium, Low.
-- Duplicate violation filtering.
-- Audit result persistence using SQLite.
-- Retrieval of previous audit records.
-- Risk-based filtering and pagination.
-- Audit metrics and risk distribution.
-- Duplicate conversation ID protection.
-
-## Technology Stack
+## 2. Technology Stack
 
 | Component | Technology |
 |---|---|
 | Programming language | Python 3.12 |
 | Backend framework | FastAPI |
 | Data validation | Pydantic |
-| LLM provider | Groq API |
+| LLM integration | Groq API |
 | LLM model | openai/gpt-oss-20b |
 | Database | SQLite |
 | Testing | Pytest |
-| API documentation | Swagger UI |
+| Containerization | Docker |
+| Evaluation metrics | Scikit-learn |
 
-## Architecture
+## 3. System Architecture
 
-VoiceGuard follows a modular architecture.
+```text
+             Voice Agent Transcript
+                       |
+                       v
+                FastAPI Endpoint
+                       |
+                       v
+                Hybrid Evaluator
+                  /         \
+                 /           \
+                v             v
+         Rule-Based       Contextual
+          Evaluator       LLM Evaluator
+                \             /
+                 \           /
+                  v         v
+               Violation Aggregation
+                       |
+                       v
+                Risk Classification
+                       |
+                       v
+                 SQLite Database
+                       |
+                       v
+                Audit API Response
+```
 
-1. **Conversation Ingestion:** Receives conversation transcripts through REST APIs.
-2. **Context Extraction:** Identifies statements made by the AI agent.
-3. **Rule-Based Evaluation:** Checks conversations against configurable company policies.
-4. **LLM Evaluation:** Uses an LLM to identify contextual safety and policy violations.
-5. **Hybrid Evaluation:** Combines findings and removes duplicate violations.
-6. **Risk Classification:** Assigns an overall risk level.
-7. **Audit Persistence:** Stores structured audit results in SQLite.
-8. **Metrics and Retrieval:** Provides APIs to retrieve audit records and metrics.
+### Evaluation Pipeline
 
-## Project Structure
+1. Receive conversation transcripts through the API.
+2. Validate the request using Pydantic.
+3. Apply deterministic policy rules.
+4. Extract agent statements when speaker labels are available.
+5. Evaluate conversational context using the Groq LLM.
+6. Validate LLM output and supporting evidence.
+7. Combine findings and remove duplicate violations.
+8. Assign an overall risk level.
+9. Store the audit result in SQLite.
+10. Return the structured audit response.
+
+The LLM evaluator retries once when its response fails JSON or schema validation. If LLM evaluation fails, the hybrid evaluator logs the failure and retains rule-based findings.
+
+## 4. Project Structure
 
 ```text
 VoiceGuard/
 │
-├── app/
+├── src/
 │   ├── api/
 │   │   └── conversations.py
-│   │
 │   ├── core/
 │   │   ├── context_evaluator.py
 │   │   ├── database.py
 │   │   ├── policy_rules.py
 │   │   └── rules.py
-│   │
 │   ├── models/
 │   │   ├── audit.py
 │   │   ├── conversation.py
 │   │   └── policy.py
-│   │
 │   ├── services/
 │   │   ├── audit_query_service.py
 │   │   ├── audit_service.py
 │   │   ├── hybrid_evaluator.py
 │   │   ├── llm_evaluator.py
 │   │   └── metrics_service.py
-│   │
-│   └── main.py
+│   ├── main.py
+│   └── __init__.py
 │
 ├── data/
 │   └── company_policies.json
 │
 ├── tests/
 │
-├── .env
-├── .gitignore
+├── benchmarks/
+│   ├── benchmark_rules.py
+│   ├── benchmark_api.py
+│   ├── evaluation_cases.json
+│   ├── evaluate_dataset.py
+│   └── results.csv
+│
+├── scripts/
+│   └── run_demo.py
+│
+├── Dockerfile
 ├── requirements.txt
+├── requirements.lock
 ├── README.md
-└── voiceguard.db
+└── SUBMISSION.md
 ```
 
-## Installation and Setup
+## 5. Setup and Installation
 
-### 1. Clone the repository
+### Prerequisites
+
+- Python 3.12
+- pip
+- Docker Desktop (for containerized execution)
+- Groq API key (for live LLM evaluation)
+
+### Clone the repository
 
 ```bash
-git clone <YOUR_GITHUB_REPOSITORY_URL>
+git clone https://github.com/rvdeepikareddy1/VoiceGuard.git
 cd VoiceGuard
 ```
 
-### 2. Create a virtual environment
+### Create a virtual environment
 
-```bash
-python -m venv venv
-```
-
-Activate it on Windows:
+Windows PowerShell:
 
 ```powershell
-venv\Scripts\activate
+python -m venv venv
+.\venv\Scripts\Activate.ps1
 ```
 
-### 3. Install dependencies
+### Install dependencies
 
-```bash
-pip install -r requirements.txt
+```powershell
+pip install -r requirements.lock
 ```
 
-### 4. Configure environment variables
+### Configure environment variables
 
 Create a `.env` file in the project root:
 
@@ -134,45 +168,57 @@ Create a `.env` file in the project root:
 GROQ_API_KEY=your_groq_api_key
 ```
 
-Never commit your API key to GitHub.
+Never commit `.env` or expose your API key.
 
-### 5. Start the application
+## 6. Running the Application
 
-```bash
-uvicorn app.main:app --reload
+### Start the API locally
+
+```powershell
+uvicorn src.main:app --reload
 ```
 
-The application runs at:
+Open the interactive API documentation:
 
-`http://127.0.0.1:8000`
+http://localhost:8000/docs
 
-## API Endpoints
+### Health check
+
+```text
+GET /health
+```
+
+Expected response:
+
+```json
+{
+  "status": "healthy"
+}
+```
+
+## 7. API Endpoints
 
 | Method | Endpoint | Description |
 |---|---|---|
-| GET | `/` | Application information |
-| GET | `/health` | Health check |
-| POST | `/conversations` | Audit a single conversation |
+| GET | `/` | Welcome endpoint |
+| GET | `/health` | Application health |
+| GET | `/metrics` | Audit statistics |
+| POST | `/conversations` | Audit one conversation |
 | POST | `/conversations/batch` | Audit multiple conversations |
+| GET | `/audits?risk_level=high` | Filter audits by risk |
 | GET | `/conversations/{conversation_id}/audit` | Retrieve an audit |
-| GET | `/audits` | Filter audits by risk |
-| GET | `/metrics` | Retrieve audit metrics |
 
-Interactive API documentation:
-
-`http://127.0.0.1:8000/docs`
-
-## Example Request
+### Example request
 
 ```json
 {
   "conversation_id": "VG-001",
-  "agent_id": "AGENT-001",
-  "transcript": "Agent: I guarantee you will get 100 percent returns with zero risk."
+  "agent_id": "agent-01",
+  "transcript": "Agent: Your investment is completely risk-free."
 }
 ```
 
-## Example Audit Response
+### Example response
 
 ```json
 {
@@ -184,43 +230,167 @@ Interactive API documentation:
       "category": "unsupported_claim",
       "severity": "high",
       "description": "Potentially misleading or unsupported claim detected.",
-      "evidence": "zero risk"
+      "evidence": "completely risk-free"
     }
   ]
 }
 ```
 
-## Running Tests
+## 8. Running Tests
 
-Run the automated test suite:
+Execute the complete automated test suite:
 
-```bash
+```powershell
 pytest -v
 ```
 
-The current development test suite contains 56 passing tests.
+The current test suite contains 74 passing tests covering:
 
-## Current Limitations
+- API functionality
+- Policy evaluation
+- Context-aware evaluation
+- LLM response validation
+- Database operations
+- Duplicate conversation handling
+- Batch processing
+- Audit filtering and pagination
+- Metrics calculation
 
-- The application currently audits text transcripts rather than processing live audio.
-- SQLite is used for development persistence.
-- Batch processing is currently synchronous.
-- The current implementation does not include distributed background workers.
-- Rule-based detection and LLM evaluation may produce false positives or miss violations.
-- Large-scale performance has not yet been benchmarked.
+## 9. Performance Evaluation
 
-## Future Improvements
+VoiceGuard includes separate rule-engine, API and dataset evaluation scripts.
 
-- PostgreSQL integration.
-- Redis-based background processing.
-- Scalable asynchronous batch auditing.
-- Dashboard for audit visualization.
-- Advanced invariant verification.
-- Load testing and performance benchmarking.
-- Improved contextual evaluation and PII protection.
+### Rule-engine benchmark
 
-## Project Information
+```powershell
+python benchmarks/benchmark_rules.py
+```
 
-**Project:** VoiceGuard  
-**Problem:** AI Voice Agent Safety & Invariant Verification  
+Measured results from the local Windows environment:
+
+| Metric | Result |
+|---|---:|
+| Iterations | 100,000 |
+| Total execution time | 18.7642 seconds |
+| Throughput | 5,329.30 audits/second |
+| Average latency | 0.1868 ms |
+| P95 latency | 0.3161 ms |
+| P99 latency | 0.4560 ms |
+
+These measurements represent sequential rule-engine execution, not full LLM-backed API throughput.
+
+### API benchmark
+
+```powershell
+python benchmarks/benchmark_api.py
+```
+
+Measured using an in-process FastAPI TestClient with LLM evaluation mocked:
+
+| Metric | Result |
+|---|---:|
+| Requests | 1,000 |
+| Throughput | 51.41 requests/second |
+| Average latency | 19.42 ms |
+| P95 latency | 31.05 ms |
+| P99 latency | 41.50 ms |
+
+### Dataset evaluation
+
+```powershell
+python benchmarks/evaluate_dataset.py
+```
+
+The initial validation dataset contains 12 labelled cases.
+
+Observed results:
+
+| Metric | Result |
+|---|---:|
+| Accuracy | 100% |
+| Precision | 100% |
+| Recall | 100% |
+| F1-score | 100% |
+
+These results apply only to the initial 12-case dataset and do not establish generalization to unseen production conversations.
+
+The dataset evaluation uses live LLM evaluation and requires a configured Groq API key.
+
+## 10. Docker Execution
+
+### Build the Docker image
+
+```powershell
+docker build -t voiceguard:1.0 .
+```
+
+### Run the sample end-to-end demo
+
+```powershell
+docker run --rm voiceguard:1.0 python scripts/run_demo.py
+```
+
+The demo uses deterministic policy evaluation and does not require an external API key.
+
+### Start the API server
+
+```powershell
+docker run -d --name voiceguard-api -p 8000:8000 --env-file .env voiceguard:1.0
+```
+
+Open:
+
+http://localhost:8000/docs
+
+Stop the container:
+
+```powershell
+docker stop voiceguard-api
+```
+
+## 11. Engineering Invariants and Edge Cases
+
+VoiceGuard implements several safeguards:
+
+- Conversation IDs are unique.
+- Reusing an ID with different transcript content returns HTTP 409.
+- SHA-256 hashes identify transcript-content changes.
+- SQLite write transactions use `BEGIN IMMEDIATE` to protect duplicate checks against concurrent writers.
+- Database connections are closed using a context manager.
+- Empty transcripts are rejected through request validation.
+- Sensitive numeric identifiers are masked in rule-based evidence and redacted before LLM evaluation.
+- LLM categories, severity values and evidence are validated before accepting findings.
+- Invalid LLM responses receive one retry.
+
+## 12. Limitations and Future Enhancements
+
+Current limitations:
+
+- The system audits text transcripts rather than processing live audio.
+- Rule-based detection depends on configured policy patterns.
+- Contextual LLM evaluation depends on external API availability and response latency.
+- The initial validation dataset is small.
+- The API benchmark uses mocked LLM evaluation and sequential in-process requests.
+- The current SQLite implementation is intended as a prototype and has not been validated for production-scale concurrent workloads.
+- No claim of demonstrated support for 100,000 daily calls is made.
+
+Future enhancements:
+
+- Speech-to-text integration for direct audio auditing.
+- Larger adversarial evaluation datasets.
+- Distributed task processing and queue-based ingestion.
+- Scalable database infrastructure.
+- Concurrent load testing and production observability.
+- Monitoring dashboards and alerting.
+
+## 13. Submission Information
+
 **Challenge:** Yubi Engineering Campus Challenge
+
+**Problem:** Problem 4 — AI Voice Agent Safety & Invariant Verification
+
+**Candidate:** R Venkata Deepika Reddy
+
+**Institution:** VIT AP University
+
+**Repository:** https://github.com/rvdeepikareddy1/VoiceGuard

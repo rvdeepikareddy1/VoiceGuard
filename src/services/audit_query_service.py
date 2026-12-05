@@ -1,5 +1,5 @@
 import json
-from app.core.database import get_connection
+from src.core.database import get_connection
 
 
 def get_audits_by_risk(

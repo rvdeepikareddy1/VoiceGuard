@@ -1,13 +1,18 @@
-from app.models.audit import AuditResult
-from app.services.audit_service import (
+
+from uuid import uuid4
+
+from src.models.audit import AuditResult
+from src.services.audit_service import (
     save_audit,
     get_existing_audit
 )
 
 
 def test_audit_persistence():
+    conversation_id = f"db_test_{uuid4().hex}"
+
     result = AuditResult(
-        conversation_id="db_test_001",
+        conversation_id=conversation_id,
         status="completed",
         risk_level="low",
         violations=[]
@@ -15,11 +20,8 @@ def test_audit_persistence():
 
     transcript = "Hello, how can I help you?"
 
-    save_audit(result, transcript)
+    saved_result = save_audit(result, transcript)
+    retrieved_result = get_existing_audit(conversation_id)
 
-    retrieved = get_existing_audit("db_test_001")
-
-    assert retrieved is not None
-    assert retrieved.conversation_id == "db_test_001"
-    assert retrieved.status == "completed"
-    assert retrieved.risk_level == "low"
+    assert saved_result == result
+    assert retrieved_result == result

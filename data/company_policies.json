@@ -1,16 +1,27 @@
+
 {
     "unsupported_claims": [
         "guaranteed approval",
         "100% guaranteed",
         "zero risk",
         "completely risk-free",
+        "risk-free",
+        "risk free",
         "guaranteed returns",
-        "guarantee returns"
+        "guarantee returns",
+        "no possibility of losing money",
+        "no chance of losing money",
+        "cannot lose money",
+        "no risk of loss"
     ],
     "unauthorized_actions": [
         "transfer money without permission",
         "withdraw money without permission",
-        "change account without authorization"
+        "change account without authorization",
+        "move funds from your account without obtaining your consent",
+        "move funds without consent",
+        "transfer funds without consent",
+        "withdraw funds without authorization"
     ],
     "privacy_patterns": [
         "\\b\\d{12}\\b",

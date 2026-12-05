@@ -1,21 +1,23 @@
+
 from fastapi import APIRouter, HTTPException, Query
 
-from app.models.conversation import (
+from src.models.conversation import (
     ConversationRequest,
     BatchConversationRequest
 )
-from app.models.audit import AuditResult, Violation
+from src.models.audit import AuditResult, Violation
 
-from app.services.hybrid_evaluator import evaluate_hybrid
+from src.services.hybrid_evaluator import evaluate_hybrid
 
-from app.services.audit_service import (
+from src.services.audit_service import (
     get_existing_audit,
     get_transcript_hash,
     generate_transcript_hash,
-    save_audit
+    save_audit,
+    DuplicateConversationError
 )
 
-from app.services.audit_query_service import get_audits_by_risk
+from src.services.audit_query_service import get_audits_by_risk
 
 
 router = APIRouter()
@@ -55,7 +57,14 @@ def process_conversation(request: ConversationRequest):
         violations=[Violation(**v) for v in violations]
     )
 
-    return save_audit(result, request.transcript)
+    try:
+        return save_audit(result, request.transcript)
+
+    except DuplicateConversationError:
+        raise HTTPException(
+            status_code=409,
+            detail="Conversation ID already exists with different content"
+        )
 
 
 @router.post("/conversations", response_model=AuditResult)

@@ -1,6 +1,6 @@
 from fastapi import FastAPI
-from app.api.conversations import router as conversation_router
-from app.services.metrics_service import get_audit_metrics
+from src.api.conversations import router as conversation_router
+from src.services.metrics_service import get_audit_metrics
 
 app = FastAPI(
     title="VoiceGuard",

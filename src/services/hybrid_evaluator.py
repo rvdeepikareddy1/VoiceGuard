@@ -2,9 +2,9 @@
 import logging
 import re
 
-from app.core.rules import evaluate_transcript
-from app.core.context_evaluator import evaluate_agent_context
-from app.services.llm_evaluator import evaluate_with_llm
+from src.core.rules import evaluate_transcript
+from src.core.context_evaluator import evaluate_agent_context
+from src.services.llm_evaluator import evaluate_with_llm
 
 
 logger = logging.getLogger(__name__)

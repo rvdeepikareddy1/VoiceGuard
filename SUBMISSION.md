@@ -1,61 +1,91 @@
-# VoiceGuard — Problem 4 Submission
+
+# Problem 4 - AI Voice Agent Safety & Invariant Verification
+
+**Candidate Name:** R Venkata Deepika Reddy
+**Institution & Roll Identifier:** VIT AP University | 23BCE20268
+**GitHub Repository Link:** https://github.com/rvdeepikareddy1/VoiceGuard
+**Target Commit Hash:** REPLACE_WITH_FINAL_COMMIT_SHA
 
 ## 1. Problem Definition
 
-VoiceGuard addresses the challenge of auditing AI voice-agent conversations for safety violations, policy breaches, privacy risks, unauthorized actions, and misleading claims. Its goal is to identify potentially unsafe agent behavior and produce evidence-backed audit results.
+VoiceGuard addresses the challenge of auditing AI voice-agent conversations for privacy breaches, unauthorized actions, misleading claims, safety violations, and company-policy violations. It evaluates conversation transcripts and produces severity-based, evidence-backed audit findings.
 
-## 2. Solution Approach
+## 2. Solution Approach with Use Case
 
-VoiceGuard uses a hybrid evaluation approach:
+A financial-services company can use VoiceGuard to audit customer-support conversations and identify agents making unsupported financial guarantees or disclosing sensitive customer information.
 
-- **Rule-based evaluation:** Checks configurable company policies for sensitive numeric information, unauthorized financial actions, and unsupported claims.
-- **Contextual evaluation:** Uses an LLM to analyze conversations and identify contextual safety and policy violations.
-- **Speaker-aware evaluation:** Identifies agent statements in labelled transcripts to reduce the risk of flagging customer statements.
-- **Violation validation:** Validates categories, severity levels, and supporting evidence before accepting LLM findings.
-- **Deduplication:** Combines overlapping rule-based and LLM findings to reduce duplicate alerts.
+1. Conversations are submitted through REST API endpoints.
+2. Configurable policy rules detect known violations.
+3. A contextual LLM evaluator identifies violations requiring conversational understanding.
+4. Findings are validated, deduplicated, assigned severity, and stored.
+5. Users can retrieve audits, filter by risk, submit batches, and view aggregate metrics.
 
-The system exposes REST APIs through FastAPI for individual and batch conversation submissions, audit retrieval, filtering, and metrics.
+The hybrid approach combines deterministic checks with contextual evaluation. Rule-based findings remain available if LLM evaluation fails.
 
-## 3. Architecture
+## 3. User Interface Design
 
-The application follows a modular architecture:
+VoiceGuard exposes REST endpoints through FastAPI. Interactive API documentation is available through Swagger UI. No separate graphical dashboard is currently implemented.
 
-1. FastAPI receives conversation transcripts.
-2. The context evaluator identifies agent statements when speaker labels are available.
-3. The deterministic policy engine checks configured rules.
-4. The LLM evaluator performs contextual analysis.
-5. The hybrid evaluator combines and deduplicates findings.
-6. The audit service calculates risk levels and stores results in SQLite.
-7. Query and metrics services provide audit retrieval and aggregate statistics.
+## 4. System Architecture & Technical Approach
 
-## 4. Invariants and Edge Cases
+The system uses Python 3.12, FastAPI, Pydantic, SQLite, and Groq-hosted `openai/gpt-oss-20b`.
 
-VoiceGuard implements the following checks:
+The architecture separates API routes, models, policy rules, contextual evaluation, audit services, and database operations.
 
-- Repeated submissions with the same conversation ID and transcript return the existing audit.
-- Reusing a conversation ID with different content returns HTTP 409.
-- Every accepted violation must contain a valid category, severity, description, and transcript evidence.
-- Invalid risk filters are rejected.
-- Missing audit records return HTTP 404.
-- LLM failures are logged, and rule-based findings remain available.
-- Sensitive numeric sequences are redacted before sending transcripts to the LLM.
+- Regex and configurable phrase matching detect known policy violations.
+- The LLM evaluates conversational context and identifies potential violations.
+- Pydantic validates request and response structures.
+- SHA-256 transcript hashes support duplicate-content verification.
+- SQLite stores audit results with indexed risk levels.
+- Batch requests support up to 100 conversations.
 
-## 5. Testing and Validation
+## 5. Invariants, Concurrency & Edge Conditions
 
-The project currently contains **56 automated tests**, covering policy rules, API behavior, database operations, batch submissions, context evaluation, LLM validation, hybrid evaluation, duplicate handling, filtering, and pagination.
+- A conversation ID cannot create multiple audit records.
+- Reusing an ID with identical content returns the existing result.
+- Reusing an ID with different content returns HTTP 409.
+- SQLite `BEGIN IMMEDIATE` protects check-and-insert operations against concurrent writes.
+- Sensitive numeric information is redacted before LLM evaluation.
+- LLM findings must use allowed categories, severities, and transcript evidence.
+- Tests cover speaker attribution, refusals, malformed LLM responses, duplicate submissions, concurrency, and invalid inputs.
 
-Manual API verification was also performed using FastAPI Swagger UI. Individual and batch submissions, audit retrieval, health checks, metrics, duplicate submissions, and conflict responses were tested.
+The automated test suite currently passes 74 tests.
 
-## 6. Scalability and Trade-offs
+## 6. Empirical Benchmarks & Performance Metrics
 
-The current implementation uses SQLite and synchronous batch processing to keep the prototype simple and reproducible. It is not yet benchmarked or validated for 100,000 daily conversations.
+Environment: Windows 11, Python 3.12.10.
 
-Future improvements include PostgreSQL, Redis-backed background processing, asynchronous batch execution, load testing, richer PII detection, and a monitoring dashboard.
+Rule-engine sequential benchmark (100,000 iterations):
+- Throughput: 5,329.30 audits/second
+- Average latency: 0.1868 ms
+- P95 latency: 0.3161 ms
+- P99 latency: 0.4560 ms
 
-## 7. AI Assistance Audit Log
+API benchmark (1,000 sequential in-process requests, SQLite, mocked LLM):
+- Throughput: 51.41 requests/second
+- Average latency: 19.4166 ms
+- P95 latency: 31.0494 ms
+- P99 latency: 41.4969 ms
 
-ChatGPT was used to assist with architecture planning, code development, debugging, and test-case design.
+Initial hybrid evaluation on 12 labelled cases:
+- Accuracy: 100%
+- Precision: 100%
+- Recall: 100%
+- F1-score: 100%
+- Evaluation time: 16.84 seconds
 
-One issue identified during development was duplicate findings from rule-based and LLM evaluation. The initial implementation could report the same underlying claim under different categories. A category-grouping and evidence-overlap deduplication check was introduced, and automated tests were added to verify the behavior.
+The 12-case dataset is an initial validation set, not proof of generalization. These benchmarks do not establish production capacity for 100,000 daily calls.
 
-All generated code and suggestions were reviewed and tested during implementation.
+## 7. Trade-Off Analysis & Scalability Limits
+
+SQLite simplifies deployment but can become a write-contention bottleneck at 10x workload. Sequential batch processing and external LLM latency also limit throughput. Metrics currently require scanning stored audit records.
+
+At larger scale, the proposed architecture would use PostgreSQL, asynchronous task queues, bounded parallel workers, connection pooling, and pre-aggregated metrics. Rate limiting and retry controls would protect external LLM calls.
+
+The Docker demo provides a reproducible, deterministic sample evaluation without requiring an external API key.
+
+## 8. AI Assistance Audit Log
+
+Tools used: ChatGPT for implementation assistance, debugging, and test design; Groq-hosted `openai/gpt-oss-20b` as the runtime contextual evaluator.
+
+An AI-assisted implementation initially used separate database check-and-insert operations. Concurrent requests could race and create inconsistent outcomes. A concurrency test exposed the issue; the operation was corrected using SQLite `BEGIN IMMEDIATE`, with tests verifying identical and conflicting concurrent submissions.

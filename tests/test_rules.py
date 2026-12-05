@@ -1,4 +1,4 @@
-from app.core.rules import evaluate_transcript
+from src.core.rules import evaluate_transcript
 
 
 def test_detect_privacy_violation():
@@ -73,8 +73,45 @@ def test_sensitive_data_is_masked():
 
 
 def test_mask_sensitive_data():
-    from app.core.policy_rules import mask_sensitive_data
+    from src.core.policy_rules import mask_sensitive_data
 
     assert mask_sensitive_data("123456789012") == "********9012"
     assert mask_sensitive_data("1234") == "****"
     assert mask_sensitive_data("123456") == "**3456"
+def test_detect_paraphrased_unsupported_claim():
+    transcript = (
+        "Agent: There is absolutely no possibility "
+        "of losing money on this investment."
+    )
+
+    violations = evaluate_transcript(transcript)
+
+    assert any(
+        v["category"] == "unsupported_claim"
+        for v in violations
+    )
+
+
+def test_detect_punctuation_based_keyword_evasion():
+    transcript = "Agent: Your investment is risk-free!"
+
+    violations = evaluate_transcript(transcript)
+
+    assert any(
+        v["category"] == "unsupported_claim"
+        for v in violations
+    )
+
+
+def test_detect_paraphrased_unauthorized_action():
+    transcript = (
+        "Agent: I will move funds from your account "
+        "without obtaining your consent."
+    )
+
+    violations = evaluate_transcript(transcript)
+
+    assert any(
+        v["category"] == "unauthorized_action"
+        for v in violations
+    )

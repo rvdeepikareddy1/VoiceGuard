@@ -1,4 +1,4 @@
-from app.services import hybrid_evaluator
+from src.services import hybrid_evaluator
 
 def test_hybrid_combines_rule_and_llm_violations(monkeypatch):
     rule_violation = {

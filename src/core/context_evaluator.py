@@ -1,6 +1,6 @@
 import re
 
-from app.core.rules import evaluate_transcript
+from src.core.rules import evaluate_transcript
 
 
 REFUSAL_PATTERNS = [

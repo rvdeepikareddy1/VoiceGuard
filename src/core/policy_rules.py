@@ -1,8 +1,9 @@
+
 import json
 import re
 from pathlib import Path
 
-from app.models.policy import CompanyPolicy
+from src.models.policy import CompanyPolicy
 
 
 POLICY_FILE = (

@@ -1,8 +1,8 @@
 from uuid import uuid4
 
 from fastapi.testclient import TestClient
-from app.main import app
-from app.services import hybrid_evaluator
+from src.main import app
+from src.services import hybrid_evaluator
 
 
 client = TestClient(app)

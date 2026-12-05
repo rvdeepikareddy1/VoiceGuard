@@ -1,6 +1,6 @@
 import pytest
-from app.models.policy import CompanyPolicy
-from app.core.policy_rules import load_policies
+from src.models.policy import CompanyPolicy
+from src.core.policy_rules import load_policies
 
 
 def test_load_company_policies():
