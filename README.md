@@ -316,21 +316,18 @@ These results apply only to the initial 12-case dataset and do not establish gen
 
 The dataset evaluation uses live LLM evaluation and requires a configured Groq API key.
 
+
 ## 10. Docker Execution
 
-### Build the Docker image
+### One-command end-to-end execution
+
+Run the following command in Windows PowerShell from the project root. It builds the Docker image and executes the sample audit demo:
 
 ```powershell
-docker build -t voiceguard:1.0 .
+docker build -t voiceguard:1.0 .; if ($LASTEXITCODE -eq 0) { docker run --rm voiceguard:1.0 python scripts/run_demo.py }
 ```
 
-### Run the sample end-to-end demo
-
-```powershell
-docker run --rm voiceguard:1.0 python scripts/run_demo.py
-```
-
-The demo uses deterministic policy evaluation and does not require an external API key.
+The command builds the application and runs sample safe, unsupported-claim and privacy-violation conversations. The demo uses deterministic policy evaluation and does not require an external API key.
 
 ### Start the API server
 
